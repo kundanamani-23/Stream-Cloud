@@ -1,0 +1,18 @@
+:443 {
+    # Allow devices on the same network to connect using the PC's IP or localhost
+    tls internal
+
+    # Proxy all traffic to the Node.js backend
+    reverse_proxy localhost:3000 {
+        # Ensure headers for correct proxying
+        header_up Host {host}
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-For {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+    }
+
+    # Logging (optional but helpful for debugging)
+    log {
+        output file caddy.log
+    }
+}

@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MoonStream — Apollo Streaming Portal</title>
+  <meta name="description" content="Unified portal to manage and launch Moonlight/Apollo game streaming sessions from your PC." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     LOGIN PAGE
+══════════════════════════════════════════════ -->
+<div id="page-login" class="page active">
+  <div class="login-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="grid-overlay"></div>
+  </div>
+  <div class="login-card glass">
+    <div class="login-logo">
+      <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+        <circle cx="24" cy="24" r="22" stroke="url(#lg1)" stroke-width="2"/>
+        <path d="M16 20 L24 14 L32 20 L32 28 L24 34 L16 28 Z" fill="url(#lg2)" opacity="0.8"/>
+        <circle cx="24" cy="24" r="5" fill="#a78bfa"/>
+        <defs>
+          <linearGradient id="lg1" x1="0" y1="0" x2="48" y2="48">
+            <stop stop-color="#818cf8"/><stop offset="1" stop-color="#a78bfa"/>
+          </linearGradient>
+          <linearGradient id="lg2" x1="16" y1="14" x2="32" y2="34">
+            <stop stop-color="#6366f1"/><stop offset="1" stop-color="#a78bfa"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+    <h1 class="login-title">MoonStream</h1>
+    <p class="login-sub">Apollo · Moonlight · Streaming Portal</p>
+
+    <div id="login-error" class="alert-error hidden">Invalid credentials. Try admin / admin123</div>
+
+    <div class="form-group">
+      <label for="inp-user">Username</label>
+      <div class="input-wrap">
+        <span class="inp-icon">👤</span>
+        <input id="inp-user" type="text" placeholder="admin" autocomplete="username" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="inp-pass">Password</label>
+      <div class="input-wrap">
+        <span class="inp-icon">🔑</span>
+        <input id="inp-pass" type="password" placeholder="••••••••" autocomplete="current-password" />
+      </div>
+    </div>
+    <button id="btn-login" class="btn-primary" onclick="doLogin()">
+      <span>Secure Login</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </button>
+    <p class="login-hint">Default: <code>admin</code> / <code>admin123</code></p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     MAIN APP SHELL (sidebar + content)
+══════════════════════════════════════════════ -->
+<div id="page-app" class="page">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <svg width="28" height="28" viewBox="0 0 48 48" fill="none">
+        <circle cx="24" cy="24" r="22" stroke="url(#slg1)" stroke-width="2"/>
+        <path d="M16 20 L24 14 L32 20 L32 28 L24 34 L16 28 Z" fill="url(#slg2)" opacity="0.8"/>
+        <circle cx="24" cy="24" r="5" fill="#a78bfa"/>
+        <defs>
+          <linearGradient id="slg1" x1="0" y1="0" x2="48" y2="48">
+            <stop stop-color="#818cf8"/><stop offset="1" stop-color="#a78bfa"/>
+          </linearGradient>
+          <linearGradient id="slg2" x1="16" y1="14" x2="32" y2="34">
+            <stop stop-color="#6366f1"/><stop offset="1" stop-color="#a78bfa"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <span>MoonStream</span>
+    </div>
+
+    <div class="nav-section-label">CORE TOOLS</div>
+    <nav>
+      <a href="#" class="nav-item active" id="nav-dashboard" onclick="showPage('dashboard')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </a>
+      <a href="#" class="nav-item" id="nav-streaming" onclick="showPage('streaming')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m9.5 8.5 5 3.5-5 3.5V8.5Z"/></svg>
+        Apollo Streaming
+      </a>
+      <a href="#" class="nav-item" id="nav-sessions" onclick="showPage('sessions')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M8 2v2M16 2v2M2 10h20"/></svg>
+        Sessions
+      </a>
+      <a href="#" class="nav-item" id="nav-settings" onclick="showPage('settings')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        Settings
+      </a>
+      <a href="#" class="nav-item" id="nav-admin" onclick="showPage('admin')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Apollo Admin
+      </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="apollo-badge" id="apollo-status-badge">
+        <span class="status-dot" id="dot-sidebar"></span>
+        <span id="apollo-status-text">Checking Apollo…</span>
+      </div>
+      <div class="user-card">
+        <div class="user-avatar" id="sidebar-avatar">AD</div>
+        <div class="user-info">
+          <div class="user-name" id="sidebar-username">Admin User</div>
+          <div class="user-role" id="sidebar-role">DevOps Engineer</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="doLogout()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        Logout
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- ── DASHBOARD ── -->
+    <section id="sec-dashboard" class="content-section active">
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">Executive Dashboard</h2>
+          <p class="page-sub">Real-time streaming health &amp; Apollo node overview</p>
+        </div>
+        <div class="header-actions">
+          <div class="apollo-pill" id="apollo-pill">
+            <span class="status-dot" id="dot-header"></span>
+            <span id="apollo-pill-text">Apollo</span>
+          </div>
+          <button class="btn-refresh" onclick="refreshMetrics()" title="Refresh metrics">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Stat cards -->
+      <div class="stats-grid">
+        <div class="stat-card" id="card-streams">
+          <div class="stat-header">
+            <span class="stat-label">Active Streams</span>
+            <svg class="stat-icon teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m9.5 8.5 5 3.5-5 3.5V8.5Z"/></svg>
+          </div>
+          <div class="stat-value" id="val-streams">0</div>
+          <div class="stat-footer" id="foot-streams">No active sessions</div>
+        </div>
+        <div class="stat-card" id="card-bitrate">
+          <div class="stat-header">
+            <span class="stat-label">Bitrate</span>
+            <svg class="stat-icon purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </div>
+          <div class="stat-value" id="val-bitrate">-- Mbps</div>
+          <div class="stat-footer">Live encoding rate</div>
+        </div>
+        <div class="stat-card" id="card-latency">
+          <div class="stat-header">
+            <span class="stat-label">Latency</span>
+            <svg class="stat-icon orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div class="stat-value" id="val-latency">-- ms</div>
+          <div class="stat-footer">Round-trip time</div>
+        </div>
+        <div class="stat-card" id="card-sessions">
+          <div class="stat-header">
+            <span class="stat-label">Total Sessions</span>
+            <svg class="stat-icon blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M8 2v2M16 2v2M2 10h20"/></svg>
+          </div>
+          <div class="stat-value" id="val-sessions">0</div>
+          <div class="stat-footer">All time</div>
+        </div>
+      </div>
+
+      <!-- Chart + recent sessions -->
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-header">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <span>Network Performance (Live)</span>
+          </div>
+          <canvas id="network-chart" width="600" height="200"></canvas>
+        </div>
+        <div class="recent-card">
+          <div class="chart-header">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M8 2v2M16 2v2M2 10h20"/></svg>
+            <span>Recent Sessions</span>
+          </div>
+          <div id="recent-sessions-list" class="recent-list">
+            <div class="empty-state">No sessions yet. Launch one from Apollo Streaming →</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Launch shortcut -->
+      <div class="quick-launch-banner glass">
+        <div class="ql-icon">🚀</div>
+        <div class="ql-text">
+          <strong>Quick Connect to Moonlight</strong>
+          <span>Opens the Moonlight desktop client and connects to Apollo on this machine</span>
+        </div>
+        <button class="btn-primary" onclick="quickConnectMoonlight()">Launch Moonlight</button>
+      </div>
+
+      <!-- ✅ LIVE APOLLO PROOF PANEL -->
+      <div id="apollo-proof-panel" class="apollo-proof glass">
+        <div class="proof-header">
+          <div class="proof-live-badge">
+            <span class="pulse-dot"></span>
+            LIVE DATA FROM YOUR APOLLO
+          </div>
+          <button class="btn-refresh" onclick="loadApolloInfo()" id="btn-reload-info">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            Refresh
+          </button>
+        </div>
+        <div id="apollo-proof-body">
+          <div class="proof-loading">⏳ Fetching data from Apollo…</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── APOLLO STREAMING ── -->
+    <section id="sec-streaming" class="content-section">
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">Apollo Cloud Streaming</h2>
+          <p class="page-sub">Provision ultra-low latency streaming sessions powered by Moonlight/Apollo.</p>
+        </div>
+      </div>
+
+      <div class="streaming-layout">
+        <!-- Launch Form -->
+        <div class="launch-card glass">
+          <div class="launch-header">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="m8 21 4-4 4 4M12 17v4"/></svg>
+            <span>Launch Streaming Rig</span>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group full">
+              <label>Operating System Edition</label>
+              <select id="sel-os" class="select-dark">
+                <option>Windows 11 Pro (Pre-installed Steam + Epic Games)</option>
+                <option>Windows 11 Home (Clean Install)</option>
+                <option>Windows 10 LTSC (Game Optimised)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Cloud Rig Specifications</label>
+              <select id="sel-rig" class="select-dark">
+                <option value="rig-1">RTX 4090 Platform (16 vCPU, 32 GiB) — $1.20/hr</option>
+                <option value="rig-2" selected>RTX 3080 Platform (8 vCPU, 16 GiB) — $0.85/hr</option>
+                <option value="rig-3">GTX 1660 Lite (4 vCPU, 8 GiB) — $0.40/hr</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Edge Streaming Location</label>
+              <select id="sel-loc" class="select-dark">
+                <option>Local (This Machine)</option>
+                <option>US East — N. Virginia Edge Node</option>
+                <option>EU West — Frankfurt Edge Node</option>
+                <option>Asia Pacific — Singapore Edge Node</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Resolution</label>
+              <select id="sel-res" class="select-dark">
+                <option>1920×1080 (1080p)</option>
+                <option>2560×1440 (1440p)</option>
+                <option>3840×2160 (4K)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Target FPS</label>
+              <select id="sel-fps" class="select-dark">
+                <option>60 fps</option>
+                <option>120 fps</option>
+                <option>144 fps</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="launch-footer">
+            <button class="btn-launch" id="btn-launch" onclick="launchSession()">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              Launch Cloud Rig
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Live Apollo node card + connect -->
+        <div class="right-panel">
+          <div class="info-card glass">
+            <div class="proof-live-badge" style="margin-bottom:14px">
+              <span class="pulse-dot"></span>
+              LIVE — Your Apollo Node
+            </div>
+            <div id="streaming-apollo-info">
+              <div class="proof-loading">⏳ Fetching from Apollo…</div>
+            </div>
+          </div>
+
+          <div class="connect-card glass">
+            <h3>🌙 Open in Moonlight</h3>
+            <p>Click the button below to open the Moonlight client app on your device and connect directly to Apollo.</p>
+            <div id="apollo-connect-status" class="connect-status checking">Checking Apollo…</div>
+            <button class="btn-moonlight" onclick="openMoonlight()">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+              Connect via Moonlight
+            </button>
+            <div class="deeplink-note">Opens <code>moonlight://</code> deep-link to your local Apollo host.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── SESSIONS ── -->
+    <section id="sec-sessions" class="content-section">
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">Stream Sessions</h2>
+          <p class="page-sub">All launched streaming sessions and their live status.</p>
+        </div>
+        <button class="btn-refresh" onclick="loadSessions()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          Refresh
+        </button>
+      </div>
+      <div id="sessions-table-wrap">
+        <div class="empty-state big">No sessions launched yet.<br>Go to <strong>Apollo Streaming</strong> and launch a rig.</div>
+      </div>
+    </section>
+
+    <!-- ── SETTINGS ── -->
+    <section id="sec-settings" class="content-section">
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">Portal Settings</h2>
+          <p class="page-sub">Configure Apollo host, streaming defaults, and portal preferences.</p>
+        </div>
+      </div>
+      <div class="settings-grid">
+        <div class="settings-card glass">
+          <h3>🖥️ Apollo Host</h3>
+          <div class="form-group">
+            <label>Apollo IP / Hostname</label>
+            <input id="set-host" type="text" class="input-dark" value="localhost" placeholder="192.168.1.x or localhost" />
+          </div>
+          <div class="form-group">
+            <label>HTTP Port</label>
+            <input id="set-port" type="number" class="input-dark" value="47989" />
+          </div>
+          <div class="form-group">
+            <label>HTTPS Port</label>
+            <input id="set-https" type="number" class="input-dark" value="47984" />
+          </div>
+          <button class="btn-primary small" onclick="saveSettings()">Save & Test Connection</button>
+          <div id="settings-result" class="settings-result hidden"></div>
+        </div>
+        <div class="settings-card glass">
+          <h3>🎮 Streaming Defaults</h3>
+          <div class="form-group">
+            <label>Default Resolution</label>
+            <select class="select-dark" id="def-res">
+              <option>1920×1080</option><option>2560×1440</option><option>3840×2160</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Default FPS Cap</label>
+            <select class="select-dark" id="def-fps">
+              <option>60 fps</option><option>120 fps</option><option>144 fps</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Codec Preference</label>
+            <select class="select-dark">
+              <option>H.265 (HEVC) — recommended</option>
+              <option>H.264 — maximum compatibility</option>
+              <option>AV1 — lowest bandwidth</option>
+            </select>
+          </div>
+          <button class="btn-primary small" onclick="alert('Defaults saved!')">Save Defaults</button>
+        </div>
+        <div class="settings-card glass">
+          <h3>ℹ️ About</h3>
+          <div class="about-row"><span>Portal Version</span><strong>1.0.0</strong></div>
+          <div class="about-row"><span>Apollo Protocol</span><strong>Sunshine v0.20+</strong></div>
+          <div class="about-row"><span>Moonlight Protocol</span><strong>GFE / NvHTTP</strong></div>
+          <div class="about-row"><span>Server Uptime</span><strong id="uptime-val">—</strong></div>
+          <div class="about-row"><span>WebSocket</span><strong id="ws-status-val">Connecting…</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── APOLLO ADMIN ── -->
+    <section id="sec-admin" class="content-section">
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">Apollo Control Center</h2>
+          <p class="page-sub">Direct management for PINs, Applications, and Sunshine settings.</p>
+        </div>
+      </div>
+
+      <div class="quick-launch-banner glass" style="margin-bottom:20px; border-color:var(--orange)">
+        <div class="ql-icon">🔒</div>
+        <div class="ql-text">
+          <strong>Open Apollo in New Tab</strong>
+          <span>This will redirect you to the original Apollo login and dashboard for full control.</span>
+        </div>
+        <button id="btn-redir-admin" class="btn-primary">Redirect to Login</button>
+      </div>
+
+      <div class="admin-frame-container glass">
+        <div class="frame-loader">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          <h4 id="admin-loader-title">Connecting to Apollo…</h4>
+          <p id="admin-loader-sub">Attempting to establish secure proxy connection...</p>
+          <div style="font-size:11px; color:var(--text-3); margin-top:8px; margin-bottom:16px">
+            (If the page doesn't load, use the Redirect button above)
+          </div>
+          <button id="btn-launch-apollo" class="btn-primary small hidden" onclick="launchApolloApp()">
+            🚀 Launch Apollo Application
+          </button>
+        </div>
+        <iframe id="apollo-admin-frame" src="about:blank" frameborder="0"></iframe>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Toast notifications -->
+<div id="toast-container"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
