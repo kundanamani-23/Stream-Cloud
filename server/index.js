@@ -299,7 +299,6 @@ app.get('/connect', (req, res) => res.redirect('moonlight://stream/localhost'));
 app.get('*', (req, res) => res.sendFile(path.join(__dirname, '../public/index.html')));
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => {
-  console.log('\n\uD83C\uDF19  Moonlight Apollo Portal \u2192 http://localhost:' + PORT);
-  console.log('\uD83D\uDCE1  Probing Apollo at ' + apolloState.host + ':' + apolloState.httpPort + '\n');
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`Moonlight Apollo Portal running on port ${PORT}`);
 });
