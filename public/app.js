@@ -19,9 +19,17 @@ const state = {
 };
 
 // ─── Helpers ─────────────────────────────────────────
+const API_BASE = location.hostname === 'localhost'
+  ? ''
+  : 'https://stream-cloud-production-51b2.up.railway.app';
+
 function api(path, opts = {}) {
-  return fetch(path, {
-    headers: { 'Content-Type': 'application/json', 'x-auth-token': state.token || '', ...opts.headers },
+  return fetch(`${API_BASE}${path}`, {
+    headers: {
+      'Content-Type': 'application/json',
+      'x-auth-token': state.token || '',
+      ...opts.headers
+    },
     ...opts,
   }).then(async (r) => {
     if (!r.ok) throw await r.json();
@@ -208,8 +216,11 @@ async function launchApolloApp() {
 
 // ─── WebSocket ────────────────────────────────────────
 function connectWS() {
-  const protocol = location.protocol === 'https:' ? 'wss' : 'ws';
-  state.ws = new WebSocket(`${protocol}://${location.host}`);
+  const wsUrl = location.hostname === 'localhost'
+    ? `ws://${location.host}`
+    : `wss://stream-cloud-production-51b2.up.railway.app`;
+
+  state.ws = new WebSocket(wsUrl);
 
   state.ws.onopen = () => {
     document.getElementById('ws-status-val').textContent = 'Connected ✓';
@@ -225,9 +236,16 @@ function connectWS() {
   state.ws.onmessage = (ev) => {
     const msg = JSON.parse(ev.data);
     if (msg.type === 'apollo_status') updateApolloIndicators(msg.connected);
-    if (msg.type === 'apollo_info')   { updateApolloIndicators(msg.connected); renderApolloProof(msg.info); }
+    if (msg.type === 'apollo_info') { 
+      updateApolloIndicators(msg.connected); 
+      renderApolloProof(msg.info); 
+    }
     if (msg.type === 'session_launched' || msg.type === 'session_update') {
-      toast(`Session ${msg.session.id.slice(-8)}: ${msg.session.status}`, msg.session.status === 'active' ? 'success' : 'info', msg.session.status === 'active' ? '🟢' : '🔵');
+      toast(
+        `Session ${msg.session.id.slice(-8)}: ${msg.session.status}`,
+        msg.session.status === 'active' ? 'success' : 'info',
+        msg.session.status === 'active' ? '🟢' : '🔵'
+      );
       if (state.currentSection === 'sessions') loadSessions();
       refreshMetrics();
     }
